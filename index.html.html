@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCem – Mô hình quản lý nghĩa trang 4.0</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            gold: {
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .tab-active {
+      background-color: #065f46;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
+    }
+    .plot-cell {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .plot-cell:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+    }
+    .plot-selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+      transform: scale(1.05);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================== HEADER / NAVIGATION ===================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand Logo -->
+        <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-800 to-brand-950 flex items-center justify-center shadow-md border border-gold-400/40 shrink-0">
+            <!-- Inline SVG Logo -->
+            <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 10 4.6-.3 8-4.5 8-10V6l-8-4z"/>
+              <circle cx="12" cy="11" r="2.5"/>
+              <path d="M12 13.5V17"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-lg tracking-tight text-brand-950 leading-tight group-hover:text-brand-700 transition">SmartCem <span class="text-gold-600 text-sm font-bold">4.0</span></div>
+            <div class="text-xs text-slate-500 font-medium">Quản lý nghĩa trang thông minh</div>
+          </div>
+        </button>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="Điều hướng chính">
+          <button id="nav-home" onclick="switchTab('home')" class="nav-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            Trang chủ
+          </button>
+          <button id="nav-gis" onclick="switchTab('gis')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            Tra cứu &amp; GIS
+          </button>
+          <button id="nav-booking" onclick="switchTab('booking')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Đặt lịch
+          </button>
+          <button id="nav-admin" onclick="switchTab('admin')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Quản trị (Demo)
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: TRANG CHỦ ==================== -->
+    <section id="tab-home" class="tab-panel animate-fade space-y-10">
+      <!-- Hero Section -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-slate-900 text-white shadow-xl border border-brand-800">
+        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-gold-400/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-brand-600/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative p-6 sm:p-10 lg:p-14 grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-100 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+              Cuộc thi “HaUI - Startup Mindset” • Nhóm ESC1
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+              SmartCem – Mô hình quản lý nghĩa trang <span class="text-gold-400">4.0</span>
+            </h1>
+            <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
+              Giải pháp số hóa và hiện đại hóa công tác quản lý nghĩa trang tại Việt Nam thông qua công nghệ <strong>GIS</strong>, cơ sở dữ liệu số đám mây, <strong>QR Code</strong> và <strong>AI</strong> — minh bạch quỹ đất cho cơ quan quản lý, kết nối yêu thương từ xa cho mỗi gia đình.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="switchTab('gis')" class="px-5 py-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-brand-950 font-bold text-sm shadow-lg transition flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Tra cứu &amp; Bản đồ số
+              </button>
+              <button onclick="switchTab('booking')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm backdrop-blur transition flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Đặt lịch chăm sóc
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Highlights Card -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur">
+              <div class="text-2xl sm:text-3xl font-extrabold text-gold-400">14.000+</div>
+              <div class="text-xs text-slate-200 mt-1">Nghĩa trang công lập trên cả nước cần số hóa</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur">
+              <div class="text-2xl sm:text-3xl font-extrabold text-gold-400">20–25%</div>
+              <div class="text-xs text-slate-200 mt-1">Tốc độ tăng trưởng dự kiến mỗi năm (2025–2030)</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur">
+              <div class="text-2xl sm:text-3xl font-extrabold text-white">24/7</div>
+              <div class="text-xs text-slate-200 mt-1">Chatbot AI hỗ trợ thủ tục hành chính liên tục</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur">
+              <div class="text-2xl sm:text-3xl font-extrabold text-white">12–18</div>
+              <div class="text-xs text-slate-200 mt-1">Tháng dự kiến đạt điểm hòa vốn</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Pillars -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">4 thành phần cốt lõi của SmartCem</h2>
+            <p class="text-sm text-slate-500 mt-1">Hệ sinh thái đồng bộ kết nối cơ quan quản lý, hộ gia đình và đơn vị dịch vụ.</p>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100 w-fit">B2G • B2C • B2B</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Pillar 1 -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 21h3"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Số hóa dữ liệu &amp; QR Code</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Mỗi ngôi mộ có mã định danh riêng gắn QR, lưu trữ họ tên, năm sinh – năm mất, vị trí, hình ảnh và gia phả trên đám mây.</p>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Bản đồ số GIS</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Hiển thị chính xác vị trí từng lô mộ trên bản đồ trực tuyến, hỗ trợ người dân tìm kiếm, định vị và dẫn đường nhanh chóng.</p>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Quản lý thông minh &amp; AI</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Thống kê quỹ đất theo thời gian thực, tích hợp AI Data Analytics dự báo thời điểm quá tải và đề xuất phương án phân lô tối ưu.</p>
+          </div>
+
+          <!-- Pillar 4 -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-2">Dịch vụ trực tuyến từ xa</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Đặt lịch vệ sinh, cắt cỏ, thắp hương, dâng hoa, sơn sửa mộ phần và nhận hình ảnh xác nhận sau khi hoàn thành.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Competitive Advantages & Team Info -->
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-600 mb-2">
+            ★ Lợi thế cạnh tranh khác biệt
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-4">Vì sao SmartCem vượt trội so với phần mềm lưu trữ truyền thống?</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-brand-50/70 border border-brand-100">
+              <h4 class="font-bold text-brand-900 text-sm mb-1.5 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-brand-700 text-white flex items-center justify-center text-xs">1</span>
+                Chatbot AI hỗ trợ hành chính 24/7
+              </h4>
+              <p class="text-sm text-slate-600 leading-relaxed">Giải đáp tức thời các quy trình đăng ký an táng, tra cứu mã QR, biểu phí dịch vụ, giúp giảm tải nhân sự cho ban quản lý nghĩa trang.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-gold-100/50 border border-gold-400/30">
+              <h4 class="font-bold text-slate-900 text-sm mb-1.5 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-gold-500 text-brand-950 flex items-center justify-center text-xs font-bold">2</span>
+                AI xác thực hình ảnh dịch vụ
+              </h4>
+              <p class="text-sm text-slate-600 leading-relaxed">Tự động đối chiếu và đánh giá chất lượng công việc qua hình ảnh trước/sau khi chăm sóc, tạo cơ chế giám sát chéo minh bạch.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Info Card -->
+        <div class="bg-gradient-to-b from-slate-900 to-brand-950 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-gold-400 uppercase tracking-wider">Thông tin nhóm thực hiện</span>
+            <h3 class="text-xl font-bold mt-2">Nhóm ESC1</h3>
+            <p class="text-sm text-slate-300 mt-1">Trường Điện – Điện tử<br />Đại học Công nghiệp Hà Nội (HaUI)</p>
+            <div class="mt-4 pt-4 border-t border-white/15 space-y-2 text-xs text-slate-300">
+              <div class="flex justify-between"><span>Cuộc thi:</span><span class="font-semibold text-white">HaUI - Startup Mindset</span></div>
+              <div class="flex justify-between"><span>Lĩnh vực:</span><span class="font-semibold text-white">Công nghiệp – Chế tạo</span></div>
+              <div class="flex justify-between"><span>Dự kiến triển khai:</span><span class="font-semibold text-gold-400">Quý III/2026</span></div>
+            </div>
+          </div>
+          <button onclick="toggleChat(true)" class="mt-5 w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition">
+            Hỏi Chatbot AI về dự án →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRA CỨU & BẢN ĐỒ SỐ (GIS DEMO) ==================== -->
+    <section id="tab-gis" class="tab-panel hidden animate-fade space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Tra cứu &amp; Bản đồ số GIS (Mô phỏng)</h2>
+          <p class="text-sm text-slate-500 mt-1">Tìm theo tên người đã khuất, mã mộ (ví dụ: <strong>SC-A01</strong>, <strong>SC-B03</strong>) hoặc bấm trực tiếp vào từng lô trên bản đồ.</p>
+        </div>
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-700 inline-block"></span> Đã an táng</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Còn trống</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gold-500 inline-block"></span> Cần chăm sóc</span>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="gis-search" type="text" oninput="renderGisGrid()" placeholder="Nhập họ tên người mất hoặc mã mộ (VD: Nguyễn Văn An, SC-A01)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
+        </div>
+        <select id="gis-zone" onchange="renderGisGrid()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+          <option value="ALL">Tất cả các khu</option>
+          <option value="A">Khu A (Phía Đông)</option>
+          <option value="B">Khu B (Trung tâm)</option>
+          <option value="C">Khu C (Mở rộng)</option>
+        </select>
+        <button onclick="resetGisFilter()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Đặt lại</button>
+      </div>
+
+      <!-- GIS Grid + Detail Panel -->
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Map Grid -->
+        <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <span class="text-sm font-bold text-slate-800">Sơ đồ phân lô nghĩa trang thí điểm</span>
+            <span id="gis-count" class="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">18 lô mộ</span>
+          </div>
+          <div id="gis-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>← Cổng chính • Trục đường nội bộ 4m</span>
+            <span>Hướng Bắc ↑</span>
+          </div>
+        </div>
+
+        <!-- Detail Profile Panel -->
+        <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm sticky top-24">
+          <div id="gis-detail">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ĐẶT LỊCH CHĂM SÓC ==================== -->
+    <section id="tab-booking" class="tab-panel hidden animate-fade space-y-8">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Đặt lịch chăm sóc mộ phần trực tuyến</h2>
+        <p class="text-sm text-slate-500 mt-1">Gửi yêu cầu dịch vụ từ xa — theo dõi tiến độ minh bạch và nhận ảnh xác thực sau khi hoàn thành.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Booking Form -->
+        <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Thông tin đặt dịch vụ</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="bk-code" class="block text-xs font-semibold text-slate-700 mb-1">Mã mộ phần *</label>
+              <input id="bk-code" type="text" required placeholder="VD: SC-A01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label for="bk-date" class="block text-xs font-semibold text-slate-700 mb-1">Ngày thực hiện *</label>
+              <input id="bk-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="bk-name" class="block text-xs font-semibold text-slate-700 mb-1">Họ tên người đặt *</label>
+              <input id="bk-name" type="text" required placeholder="VD: Trần Minh Tuấn" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label for="bk-phone" class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại *</label>
+              <input id="bk-phone" type="tel" required placeholder="VD: 0912 345 678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+          </div>
+
+          <div>
+            <label for="bk-service" class="block text-xs font-semibold text-slate-700 mb-1">Chọn dịch vụ *</label>
+            <select id="bk-service" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <option value="Vệ sinh & cắt cỏ (150.000đ)">Vệ sinh &amp; cắt cỏ — 150.000đ</option>
+              <option value="Thắp hương & dâng hoa (200.000đ)">Thắp hương &amp; dâng hoa — 200.000đ</option>
+              <option value="Sơn sửa & bảo trì (500.000đ)">Sơn sửa &amp; bảo trì — 500.000đ</option>
+              <option value="Tạo hồ sơ điện tử & gắn mã QR (300.000đ)">Tạo hồ sơ điện tử &amp; gắn mã QR — 300.000đ</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="bk-note" class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú thêm</label>
+            <textarea id="bk-note" rows="3" placeholder="VD: Chọn hoa cúc vàng, gửi ảnh xác nhận vào buổi sáng..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Gửi yêu cầu đặt lịch
+          </button>
+        </form>
+
+        <!-- Service Guide Card -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-brand-950 text-white p-6 rounded-2xl shadow-md">
+            <h3 class="font-bold text-lg text-gold-400 mb-3">Quy trình thực hiện minh bạch</h3>
+            <ol class="space-y-3 text-sm text-slate-200">
+              <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-gold-400 text-brand-950 font-bold text-xs flex items-center justify-center shrink-0">1</span> Gửi yêu cầu đặt lịch và nhận mã đơn tự động.</li>
+              <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-gold-400 text-brand-950 font-bold text-xs flex items-center justify-center shrink-0">2</span> Nhân viên thực địa tiếp nhận và thực hiện đúng ngày hẹn.</li>
+              <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-gold-400 text-brand-950 font-bold text-xs flex items-center justify-center shrink-0">3</span> Chụp ảnh trước/sau để <strong>AI xác thực chất lượng</strong>.</li>
+              <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-gold-400 text-brand-950 font-bold text-xs flex items-center justify-center shrink-0">4</span> Cập nhật trạng thái hoàn thành ngay trên hệ thống.</li>
+            </ol>
+          </div>
+          <div class="bg-gold-100/60 border border-gold-400/40 rounded-2xl p-4 text-xs text-slate-700 leading-relaxed">
+            <strong>Lưu ý (Bản Demo):</strong> Đơn đặt lịch của bạn được lưu trực tiếp trên trình duyệt (<code>localStorage</code>) và đồng bộ ngay sang tab <strong>Quản trị (Demo)</strong> để bạn thử nghiệm quy trình duyệt đơn.
+          </div>
+        </div>
+      </div>
+
+      <!-- User's Orders List -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-slate-900">Tra cứu đơn dịch vụ của tôi</h3>
+          <span id="my-orders-count" class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">0 đơn</span>
+        </div>
+        <div id="my-orders-list" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: QUẢN TRỊ (ADMIN DEMO) ==================== -->
+    <section id="tab-admin" class="tab-panel hidden animate-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Bảng điều khiển Quản trị (Admin Demo)</h2>
+          <p class="text-sm text-slate-500 mt-1">Theo dõi quỹ đất, duyệt đơn chăm sóc mộ phần và dự báo tăng trưởng SmartCem.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 w-fit">● Hệ thống hoạt động bình thường</span>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Tổng số mộ số hóa</div>
+          <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-brand-900 mt-1">18</div>
+          <div class="text-xs text-emerald-600 font-medium mt-1">Khu A, B, C (Thí điểm)</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Tỷ lệ lấp đầy quỹ đất</div>
+          <div id="kpi-fill" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">72%</div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+            <div id="kpi-fill-bar" class="h-full bg-brand-600 rounded-full" style="width: 72%"></div>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Đơn dịch vụ đang chờ</div>
+          <div id="kpi-pending" class="text-2xl sm:text-3xl font-extrabold text-gold-600 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-1">Cần phân công xử lý</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Tỷ lệ hài lòng</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">96%</div>
+          <div class="text-xs text-emerald-600 font-medium mt-1">Xác thực AI minh bạch</div>
+        </div>
+      </div>
+
+      <!-- Order Management Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-bold text-slate-900">Danh sách đơn đặt dịch vụ</h3>
+          <span class="text-xs text-slate-500">Bấm nút ở cột Hành động để chuyển trạng thái đơn</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">Mã đơn</th>
+                <th class="py-3 px-4 font-semibold">Mã mộ</th>
+                <th class="py-3 px-4 font-semibold">Người đặt</th>
+                <th class="py-3 px-4 font-semibold">Dịch vụ</th>
+                <th class="py-3 px-4 font-semibold">Ngày hẹn</th>
+                <th class="py-3 px-4 font-semibold">Trạng thái</th>
+                <th class="py-3 px-4 font-semibold text-right">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Growth Chart & 5-Stage Roadmap -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Forecast Chart (Pure HTML/CSS Bar Chart) -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+          <h3 class="font-bold text-slate-900">Dự báo doanh thu (Triệu VNĐ)</h3>
+          <p class="text-xs text-slate-500 mb-6">Tăng trưởng dự kiến trong 3 năm đầu triển khai</p>
+          <div class="flex-1 flex items-end justify-around gap-4 h-48 pt-6 border-b border-slate-200 pb-2">
+            <div class="flex flex-col items-center gap-2 w-20">
+              <span class="text-xs font-bold text-brand-900">200 tr</span>
+              <div class="w-12 sm:w-14 bg-brand-600 rounded-t-xl transition-all" style="height: 36px;"></div>
+            </div>
+            <div class="flex flex-col items-center gap-2 w-20">
+              <span class="text-xs font-bold text-brand-900">700 tr</span>
+              <div class="w-12 sm:w-14 bg-brand-700 rounded-t-xl transition-all" style="height: 92px;"></div>
+            </div>
+            <div class="flex flex-col items-center gap-2 w-20">
+              <span class="text-xs font-bold text-gold-600">1.500 tr</span>
+              <div class="w-12 sm:w-14 bg-gradient-to-t from-brand-800 to-gold-500 rounded-t-xl transition-all" style="height: 152px;"></div>
+            </div>
+          </div>
+          <div class="flex justify-around gap-4 mt-2 text-xs font-semibold text-slate-600">
+            <span>Năm 1</span>
+            <span>Năm 2</span>
+            <span>Năm 3</span>
+          </div>
+        </div>
+
+        <!-- 5-Stage Roadmap -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-slate-900 mb-4">Lộ trình phát triển 5 giai đoạn</h3>
+          <div class="space-y-3">
+            <div class="flex gap-3 p-3 rounded-xl bg-brand-50 border border-brand-100">
+              <span class="px-2 py-1 rounded-lg bg-brand-800 text-white text-xs font-bold h-fit shrink-0">GĐ 1</span>
+              <div class="text-sm"><strong class="text-slate-900">Q3/2026 – Q2/2027:</strong> Khảo sát, thí điểm 1 nghĩa trang (500–1.000 mộ), bản đồ GIS &amp; QR Code.</div>
+            </div>
+            <div class="flex gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="px-2 py-1 rounded-lg bg-slate-700 text-white text-xs font-bold h-fit shrink-0">GĐ 2</span>
+              <div class="text-sm"><strong class="text-slate-900">Q3/2027 – 2028:</strong> Hoàn thiện sản phẩm, mở rộng 5–10 nghĩa trang và đạt điểm hòa vốn.</div>
+            </div>
+            <div class="flex gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="px-2 py-1 rounded-lg bg-slate-700 text-white text-xs font-bold h-fit shrink-0">GĐ 3</span>
+              <div class="text-sm"><strong class="text-slate-900">2029 – 2030:</strong> Mở rộng hệ sinh thái dịch vụ (20–50 nghĩa trang, &gt;10.000 người dùng).</div>
+            </div>
+            <div class="flex gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="px-2 py-1 rounded-lg bg-slate-700 text-white text-xs font-bold h-fit shrink-0">GĐ 4</span>
+              <div class="text-sm"><strong class="text-slate-900">2031 – 2033:</strong> Ứng dụng AI &amp; IoT (Camera Edge AI giám sát an ninh, phân tích quy hoạch).</div>
+            </div>
+            <div class="flex gap-3 p-3 rounded-xl bg-gold-100/50 border border-gold-400/40">
+              <span class="px-2 py-1 rounded-lg bg-gold-500 text-brand-950 text-xs font-bold h-fit shrink-0">GĐ 5</span>
+              <div class="text-sm"><strong class="text-slate-900">Sau 2033:</strong> Nền tảng tưởng niệm số quốc gia, gia phả số &amp; kết nối cộng đồng toàn cầu.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div><strong class="text-brand-900">SmartCem 4.0</strong> — Dự án khởi nghiệp bởi <strong>Nhóm ESC1</strong> (Trường Điện – Điện tử, Đại học Công nghiệp Hà Nội).</div>
+      <div>HaUI - Startup Mindset • Bản mẫu tương tác (MVP Demo)</div>
+    </div>
+  </footer>
+
+  <!-- ===================== CONFIRMATION MODAL (No alert()) ===================== -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 text-center">Đặt lịch thành công!</h3>
+      <p id="modal-text" class="text-sm text-slate-600 text-center mt-2"></p>
+      <button onclick="closeModal()" class="mt-5 w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm transition">Đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- ===================== CHATBOT AI 24/7 WIDGET ===================== -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <!-- Chat Window -->
+    <div id="chat-window" class="hidden mb-3 w-[calc(100vw-2.5rem)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-fade" style="max-height: 520px;">
+      <div class="bg-gradient-to-r from-brand-900 to-brand-800 text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-gold-400 text-brand-950 font-bold text-xs flex items-center justify-center">AI</div>
+          <div>
+            <div class="text-sm font-bold leading-tight">Trợ lý AI SmartCem</div>
+            <div class="text-[11px] text-emerald-200">● Hỗ trợ hành chính 24/7</div>
+          </div>
+        </div>
+        <button onclick="toggleChat(false)" class="text-white/80 hover:text-white p-1" aria-label="Đóng chat">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Messages -->
+      <div id="chat-messages" class="p-3.5 space-y-3 overflow-y-auto flex-1 bg-slate-50 text-sm" style="max-height: 290px;">
+        <div class="flex gap-2">
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-sm max-w-[85%]">
+            Xin chào! Tôi là <strong>Chatbot AI của SmartCem</strong>. Tôi có thể hỗ trợ bạn về thủ tục an táng, tra cứu mã QR, bảng giá dịch vụ và cơ chế AI xác thực.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Questions -->
+      <div class="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+        <button onclick="sendQuickChat('Thủ tục đăng ký an táng')" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100 hover:bg-brand-100 transition">Thủ tục đăng ký an táng</button>
+        <button onclick="sendQuickChat('Cách tra cứu bằng mã QR')" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100 hover:bg-brand-100 transition">Tra cứu mã QR</button>
+        <button onclick="sendQuickChat('Bảng giá chăm sóc mộ')" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100 hover:bg-brand-100 transition">Bảng giá chăm sóc mộ</button>
+        <button onclick="sendQuickChat('Cách xác thực hoàn thành')" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100 hover:bg-brand-100 transition">AI xác thực hoàn thành</button>
+      </div>
+
+      <!-- Input -->
+      <form onsubmit="handleChatSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex gap-2">
+        <input id="chat-input" type="text" placeholder="Nhập câu hỏi..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold transition">Gửi</button>
+      </form>
+    </div>
+
+    <!-- Floating Toggle Button -->
+    <button onclick="toggleChat()" class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-800 to-brand-950 text-gold-400 shadow-xl border-2 border-gold-400/50 hover:scale-105 transition flex items-center justify-center" aria-label="Mở Chatbot AI">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        <circle cx="9" cy="10" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="15" cy="10" r="1"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ===================== APPLICATION JAVASCRIPT ===================== -->
+  <script>
+    // ---------- Mock GIS Plots Data ----------
+    const GRAVE_PLOTS = [
+      { id: 'SC-A01', zone: 'A', row: 1, col: 1, status: 'occupied', name: 'Nguyễn Văn An', years: '1938 – 2018', lastCare: '15/10/2026', note: 'Mộ ốp đá xanh, hướng Đông Nam.' },
+      { id: 'SC-A02', zone: 'A', row: 1, col: 2, status: 'occupied', name: 'Trần Thị Bích', years: '1942 – 2021', lastCare: '02/11/2026', note: 'Gần trục đường chính.' },
+      { id: 'SC-A03', zone: 'A', row: 1, col: 3, status: 'care', name: 'Lê Minh Đức', years: '1935 – 2015', lastCare: '10/06/2026', note: 'Cần cắt cỏ và vệ sinh bia mộ.' },
+      { id: 'SC-A04', zone: 'A', row: 1, col: 4, status: 'occupied', name: 'Phạm Thị Hoa', years: '1950 – 2023', lastCare: '20/11/2026', note: 'Đã gắn mã QR điện tử.' },
+      { id: 'SC-A05', zone: 'A', row: 1, col: 5, status: 'empty', name: '', years: '', lastCare: '—', note: 'Lô đất trống, sẵn sàng quy hoạch.' },
+      { id: 'SC-A06', zone: 'A', row: 1, col: 6, status: 'occupied', name: 'Hoàng Văn Nam', years: '1945 – 2020', lastCare: '01/12/2026', note: 'Gia đình đăng ký chăm sóc định kỳ.' },
+
+      { id: 'SC-B01', zone: 'B', row: 2, col: 1, status: 'occupied', name: 'Vũ Thị Lan', years: '1939 – 2019', lastCare: '12/11/2026', note: 'Khu trung tâm yên tĩnh.' },
+      { id: 'SC-B02', zone: 'B', row: 2, col: 2, status: 'empty', name: '', years: '', lastCare: '—', note: 'Lô đất trống, diện tích 4m².' },
+      { id: 'SC-B03', zone: 'B', row: 2, col: 3, status: 'care', name: 'Đỗ Quang Huy', years: '1952 – 2022', lastCare: '05/07/2026', note: 'Đề xuất thắp hương & dâng hoa.' },
+      { id: 'SC-B04', zone: 'B', row: 2, col: 4, status: 'occupied', name: 'Bùi Thị Mai', years: '1948 – 2024', lastCare: '28/11/2026', note: 'Đã số hóa ảnh và gia phả.' },
+      { id: 'SC-B05', zone: 'B', row: 2, col: 5, status: 'occupied', name: 'Ngô Văn Thắng', years: '1933 – 2016', lastCare: '19/10/2026', note: 'Đã gắn mã QR chống nước.' },
+      { id: 'SC-B06', zone: 'B', row: 2, col: 6, status: 'occupied', name: 'Đặng Thị Tuyết', years: '1941 – 2020', lastCare: '08/11/2026', note: 'Mộ sạch sẽ, cảnh quan tốt.' },
+
+      { id: 'SC-C01', zone: 'C', row: 3, col: 1, status: 'empty', name: '', years: '', lastCare: '—', note: 'Khu mở rộng giai đoạn 2.' },
+      { id: 'SC-C02', zone: 'C', row: 3, col: 2, status: 'occupied', name: 'Phan Văn Bình', years: '1947 – 2023', lastCare: '03/12/2026', note: 'Gần khu cây xanh.' },
+      { id: 'SC-C03', zone: 'C', row: 3, col: 3, status: 'empty', name: '', years: '', lastCare: '—', note: 'Lô đất trống, gần lối đi phụ.' },
+      { id: 'SC-C04', zone: 'C', row: 3, col: 4, status: 'care', name: 'Trịnh Thị Liên', years: '1936 – 2017', lastCare: '14/05/2026', note: 'Cần sơn sửa lại phần viền mộ.' },
+      { id: 'SC-C05', zone: 'C', row: 3, col: 5, status: 'empty', name: '', years: '', lastCare: '—', note: 'Lô đất trống, sẵn sàng phân lô.' },
+      { id: 'SC-C06', zone: 'C', row: 3, col: 6, status: 'occupied', name: 'Hồ Văn Cường', years: '1955 – 2025', lastCare: '01/12/2026', note: 'Mới an táng và gắn mã QR.' }
+    ];
+
+    const STORAGE_KEY = 'smartcem_orders_v1';
+    const DEFAULT_ORDERS = [
+      {
+        orderId: 'ORD-2601',
+        graveCode: 'SC-A03',
+        customerName: 'Lê Hoàng Nam',
+        phone: '0987 654 321',
+        service: 'Vệ sinh & cắt cỏ (150.000đ)',
+        date: '2026-12-15',
+        note: 'Gửi ảnh xác nhận qua hệ thống.',
+        status: 'Chờ xử lý'
+      },
+      {
+        orderId: 'ORD-2602',
+        graveCode: 'SC-B03',
+        customerName: 'Đỗ Thu Trang',
+        phone: '0912 888 999',
+        service: 'Thắp hương & dâng hoa (200.000đ)',
+        date: '2026-12-14',
+        note: 'Hoa cúc vàng tươi.',
+        status: 'Đang thực hiện'
+      },
+      {
+        orderId: 'ORD-2603',
+        graveCode: 'SC-A01',
+        customerName: 'Nguyễn Minh Quân',
+        phone: '0903 111 222',
+        service: 'Tạo hồ sơ điện tử & gắn mã QR (300.000đ)',
+        date: '2026-12-10',
+        note: 'Hoàn tất gắn bảng QR inox.',
+        status: 'Hoàn thành & Đã xác thực AI'
+      }
+    ];
+
+    let selectedPlotId = 'SC-A01';
+    let orders = loadOrders();
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
+      }
+      return [...DEFAULT_ORDERS];
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      } catch (e) {
+        console.warn('Could not save localStorage:', e);
+      }
+    }
+
+    // ---------- Tab Navigation ----------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const activeBtn = document.getElementById('nav-' + tabName);
+      if (activeBtn) {
+        activeBtn.classList.add('tab-active');
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      }
+
+      if (tabName === 'gis') renderGisGrid();
+      if (tabName === 'booking') renderMyOrders();
+      if (tabName === 'admin') renderAdmin();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- GIS Map & Detail ----------
+    function resetGisFilter() {
+      document.getElementById('gis-search').value = '';
+      document.getElementById('gis-zone').value = 'ALL';
+      renderGisGrid();
+    }
+
+    function renderGisGrid() {
+      const q = (document.getElementById('gis-search').value || '').trim().toLowerCase();
+      const zone = document.getElementById('gis-zone').value;
+      const grid = document.getElementById('gis-grid');
+
+      const filtered = GRAVE_PLOTS.filter(p => {
+        const matchZone = zone === 'ALL' || p.zone === zone;
+        const matchQ = !q ||
+          p.id.toLowerCase().includes(q) ||
+          (p.name && p.name.toLowerCase().includes(q));
+        return matchZone && matchQ;
+      });
+
+      document.getElementById('gis-count').textContent = `${filtered.length} lô mộ`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-500">Không tìm thấy lô mộ phù hợp với từ khóa “${escapeHtml(q)}”.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        let styleCls = 'bg-emerald-100 border-emerald-300 text-emerald-900';
+        let label = 'Trống';
+        if (p.status === 'occupied') {
+          styleCls = 'bg-brand-800 border-brand-900 text-white';
+          label = 'Đã an táng';
+        } else if (p.status === 'care') {
+          styleCls = 'bg-gold-500 border-gold-600 text-brand-950';
+          label = 'Cần chăm sóc';
+        }
+        const selectedCls = p.id === selectedPlotId ? 'plot-selected' : '';
+        return `
+          <button onclick="selectPlot('${p.id}')" class="plot-cell ${styleCls} ${selectedCls} border rounded-xl p-2.5 text-left flex flex-col justify-between min-h-[76px]">
+            <div class="text-xs font-extrabold tracking-tight">${p.id}</div>
+            <div class="text-[10px] opacity-90 truncate font-medium mt-1">${p.name ? p.name : label}</div>
+          </button>
+        `;
+      }).join('');
+
+      renderPlotDetail(selectedPlotId);
+    }
+
+    function selectPlot(id) {
+      selectedPlotId = id;
+      renderGisGrid();
+    }
+
+    function renderPlotDetail(id) {
+      const p = GRAVE_PLOTS.find(x => x.id === id) || GRAVE_PLOTS[0];
+      const box = document.getElementById('gis-detail');
+
+      const statusBadge = p.status === 'occupied'
+        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-100 text-brand-800">Đã an táng</span>'
+        : p.status === 'care'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold-100 text-gold-600">Cần chăm sóc</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Còn trống</span>';
+
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <div class="text-xs text-slate-500 font-medium">Hồ sơ điện tử mộ phần</div>
+            <h3 class="text-xl font-extrabold text-brand-950">${p.id}</h3>
+          </div>
+          ${statusBadge}
+        </div>
+
+        <div class="mt-4 flex items-center gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <!-- Decorative Inline SVG QR Code -->
+          <svg class="w-16 h-16 shrink-0 bg-white p-1.5 rounded-lg border border-slate-200" viewBox="0 0 36 36" fill="#064e3b" aria-label="Mã QR minh họa">
+            <rect x="2" y="2" width="10" height="10" rx="1"/>
+            <rect x="4" y="4" width="6" height="6" fill="#ffffff"/>
+            <rect x="5" y="5" width="4" height="4"/>
+            <rect x="24" y="2" width="10" height="10" rx="1"/>
+            <rect x="26" y="4" width="6" height="6" fill="#ffffff"/>
+            <rect x="27" y="5" width="4" height="4"/>
+            <rect x="2" y="24" width="10" height="10" rx="1"/>
+            <rect x="4" y="26" width="6" height="6" fill="#ffffff"/>
+            <rect x="5" y="27" width="4" height="4"/>
+            <rect x="15" y="4" width="3" height="3"/><rect x="19" y="6" width="3" height="3"/>
+            <rect x="14" y="14" width="4" height="4"/><rect x="20" y="14" width="3" height="3"/>
+            <rect x="4" y="15" width="4" height="3"/><rect x="26" y="15" width="4" height="4"/>
+            <rect x="15" y="21" width="3" height="4"/><rect x="21" y="21" width="4" height="4"/>
+            <rect x="28" y="24" width="4" height="3"/><rect x="24" y="29" width="5" height="4"/>
+          </svg>
+          <div class="text-xs text-slate-600 space-y-1">
+            <div class="font-bold text-slate-900 text-sm">${p.name || 'Lô đất chưa sử dụng'}</div>
+            <div>${p.years ? 'Năm sinh – mất: <strong>' + p.years + '</strong>' : 'Trạng thái: Sẵn sàng phân lô'}</div>
+            <div>Vị trí: <strong>Khu ${p.zone} • Hàng ${p.row} • Cột ${p.col}</strong></div>
+          </div>
+        </div>
+
+        <div class="mt-4 space-y-2 text-xs text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span>Lần chăm sóc gần nhất:</span>
+            <strong class="text-slate-900">${p.lastCare}</strong>
+          </div>
+          <div class="py-1.5">
+            <span class="block mb-1">Ghi chú hiện trạng:</span>
+            <p class="text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100">${p.note}</p>
+          </div>
+        </div>
+
+        <button onclick="bookForPlot('${p.id}')" class="mt-5 w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Đặt dịch vụ cho mộ này
+        </button>
+      `;
+    }
+
+    function bookForPlot(code) {
+      document.getElementById('bk-code').value = code;
+      switchTab('booking');
+    }
+
+    // ---------- Booking Form & Orders ----------
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const graveCode = document.getElementById('bk-code').value.trim().toUpperCase();
+      const customerName = document.getElementById('bk-name').value.trim();
+      const phone = document.getElementById('bk-phone').value.trim();
+      const service = document.getElementById('bk-service').value;
+      const date = document.getElementById('bk-date').value;
+      const note = document.getElementById('bk-note').value.trim();
+
+      const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+      const newOrder = {
+        orderId,
+        graveCode,
+        customerName,
+        phone,
+        service,
+        date,
+        note: note || 'Không có ghi chú thêm.',
+        status: 'Chờ xử lý'
+      };
+
+      orders.unshift(newOrder);
+      saveOrders();
+      e.target.reset();
+      setDefaultBookingDate();
+      renderMyOrders();
+
+      document.getElementById('modal-text').innerHTML =
+        `Yêu cầu cho mộ phần <strong>${escapeHtml(graveCode)}</strong> đã được ghi nhận với mã đơn <strong class="text-brand-800">${orderId}</strong>. Bạn có thể theo dõi trạng thái ngay bên dưới hoặc tại mục Quản trị.`;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function getStatusBadge(status) {
+      if (status.includes('Hoàn thành')) {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">${status}</span>`;
+      }
+      if (status === 'Đang thực hiện') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 whitespace-nowrap">${status}</span>`;
+      }
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gold-100 text-gold-600 whitespace-nowrap">${status}</span>`;
+    }
+
+    function renderMyOrders() {
+      const container = document.getElementById('my-orders-list');
+      document.getElementById('my-orders-count').textContent = `${orders.length} đơn`;
+
+      if (orders.length === 0) {
+        container.innerHTML = `<div class="text-sm text-slate-500 text-center py-6">Chưa có đơn dịch vụ nào.</div>`;
+        return;
+      }
+
+      container.innerHTML = orders.map(o => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-brand-900">${escapeHtml(o.orderId)}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold text-slate-700">${escapeHtml(o.graveCode)}</span>
+            </div>
+            <div class="text-sm text-slate-700 font-medium">${escapeHtml(o.service)}</div>
+            <div class="text-xs text-slate-500">Người đặt: ${escapeHtml(o.customerName)} • Ngày hẹn: ${escapeHtml(o.date)}</div>
+          </div>
+          <div>${getStatusBadge(o.status)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- Admin Dashboard ----------
+    function renderAdmin() {
+      const occupiedCount = GRAVE_PLOTS.filter(p => p.status !== 'empty').length;
+      const fillRate = Math.round((occupiedCount / GRAVE_PLOTS.length) * 100);
+      const pendingCount = orders.filter(o => o.status === 'Chờ xử lý').length;
+
+      document.getElementById('kpi-total').textContent = GRAVE_PLOTS.length;
+      document.getElementById('kpi-fill').textContent = fillRate + '%';
+      document.getElementById('kpi-fill-bar').style.width = fillRate + '%';
+      document.getElementById('kpi-pending').textContent = pendingCount;
+
+      const tbody = document.getElementById('admin-orders-tbody');
+      tbody.innerHTML = orders.map((o, idx) => {
+        let nextBtn = `<span class="text-xs text-emerald-700 font-semibold">Đã xong</span>`;
+        if (o.status === 'Chờ xử lý') {
+          nextBtn = `<button onclick="advanceOrderStatus(${idx})" class="px-3 py-1.5 rounded-lg bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold transition">Tiếp nhận</button>`;
+        } else if (o.status === 'Đang thực hiện') {
+          nextBtn = `<button onclick="advanceOrderStatus(${idx})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Hoàn thành (AI)</button>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 font-bold text-brand-900 whitespace-nowrap">${escapeHtml(o.orderId)}</td>
+            <td class="py-3 px-4 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(o.graveCode)}</td>
+            <td class="py-3 px-4 text-slate-700 whitespace-nowrap">${escapeHtml(o.customerName)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(o.service)}</td>
+            <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(o.date)}</td>
+            <td class="py-3 px-4">${getStatusBadge(o.status)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${nextBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function advanceOrderStatus(index) {
+      const order = orders[index];
+      if (!order) return;
+      if (order.status === 'Chờ xử lý') {
+        order.status = 'Đang thực hiện';
+      } else if (order.status === 'Đang thực hiện') {
+        order.status = 'Hoàn thành & Đã xác thực AI';
+      }
+      saveOrders();
+      renderAdmin();
+      renderMyOrders();
+    }
+
+    // ---------- Chatbot AI Widget ----------
+    function toggleChat(forceOpen) {
+      const win = document.getElementById('chat-window');
+      if (forceOpen === true) {
+        win.classList.remove('hidden');
+      } else if (forceOpen === false) {
+        win.classList.add('hidden');
+      } else {
+        win.classList.toggle('hidden');
+      }
+    }
+
+    function sendQuickChat(text) {
+      appendChatMessage('user', text);
+      setTimeout(() => appendChatMessage('bot', getBotReply(text)), 300);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendChatMessage('user', text);
+      setTimeout(() => appendChatMessage('bot', getBotReply(text)), 350);
+    }
+
+    function appendChatMessage(sender, html) {
+      const box = document.getElementById('chat-messages');
+      const wrap = document.createElement('div');
+      wrap.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user'
+        ? 'bg-brand-800 text-white rounded-2xl rounded-tr-sm px-3.5 py-2 shadow-sm max-w-[85%]'
+        : 'bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm max-w-[85%]';
+      bubble.innerHTML = sender === 'user' ? escapeHtml(html) : html;
+      wrap.appendChild(bubble);
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getBotReply(msg) {
+      const m = msg.toLowerCase();
+      if (m.includes('an táng') || m.includes('thủ tục')) {
+        return 'Để đăng ký an táng trên <strong>SmartCem</strong>, bạn cần: (1) Giấy báo tử/trích lục khai tử, (2) CCCD người đại diện gia đình, (3) Chọn lô đất trống tại mục <strong>Tra cứu &amp; GIS</strong> để ban quản lý cấp mã định danh và mã QR.';
+      }
+      if (m.includes('qr') || m.includes('tra cứu')) {
+        return 'Mỗi ngôi mộ được gắn <strong>mã QR chống nước</strong>. Bạn chỉ cần quét bằng camera điện thoại hoặc nhập mã mộ (VD: <strong>SC-A01</strong>) tại mục <strong>Tra cứu &amp; GIS</strong> để xem vị trí và hồ sơ điện tử.';
+      }
+      if (m.includes('giá') || m.includes('chi phí') || m.includes('chăm sóc')) {
+        return 'Bảng giá tham khảo:<br>• Vệ sinh &amp; cắt cỏ: <strong>150.000đ</strong><br>• Thắp hương &amp; dâng hoa: <strong>200.000đ</strong><br>• Tạo hồ sơ điện tử &amp; gắn QR: <strong>300.000đ</strong><br>• Sơn sửa &amp; bảo trì: <strong>500.000đ</strong>';
+      }
+      if (m.includes('xác thực') || m.includes('hoàn thành') || m.includes('ai')) {
+        return 'Sau khi nhân viên hoàn thành chăm sóc, hệ thống sử dụng <strong>AI thị giác máy tính</strong> đối chiếu hình ảnh trước/sau để đảm bảo chất lượng và gửi xác nhận minh bạch tới gia đình.';
+      }
+      return 'Cảm ơn bạn đã đặt câu hỏi! Bạn có thể chọn nhanh các chủ đề bên dưới như <strong>Thủ tục đăng ký an táng</strong>, <strong>Tra cứu mã QR</strong>, <strong>Bảng giá chăm sóc mộ</strong> hoặc <strong>AI xác thực hoàn thành</strong>.';
+    }
+
+    // ---------- Helpers ----------
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setDefaultBookingDate() {
+      const dateInput = document.getElementById('bk-date');
+      if (dateInput && !dateInput.value) {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        dateInput.value = d.toISOString().split('T')[0];
+      }
+    }
+
+    // ---------- Initialize ----------
+    window.onload = function () {
+      setDefaultBookingDate();
+      renderGisGrid();
+      renderMyOrders();
+      renderAdmin();
+    };
+  </script>
+</body>
+</html>
